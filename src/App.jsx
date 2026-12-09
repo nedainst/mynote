@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { v4 as uuidv4 } from 'uuid';
 import Home from './pages/Home';
@@ -6,73 +6,127 @@ import EditorPage from './pages/EditorPage';
 import './index.css';
 
 function App() {
+  const [storageError, setStorageError] = useState(null);
+
+  const [theme, setTheme] = useState(() => {
+    const savedTheme = localStorage.getItem('mynote_theme');
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      return savedTheme;
+    }
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem('mynote_theme', theme);
+    } catch {
+      // Ignore theme persistence failure if storage is restricted
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  };
+
   const [notes, setNotes] = useState(() => {
     const saved = localStorage.getItem('mynote_data');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        return parsed.map(note => ({
+        if (!Array.isArray(parsed)) return [];
+        return parsed.map((note) => ({
           ...note,
-          isPinned: note.isPinned || false,
-          tags: note.tags || []
+          isPinned: Boolean(note.isPinned),
+          tags: Array.isArray(note.tags) ? note.tags : [],
         }));
-      } catch (e) {
-        console.error('Failed to parse notes from local storage');
+      } catch {
         return [];
       }
     }
     return [];
   });
-  
+
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedTag, setSelectedTag] = useState('');
   const [sortBy, setSortBy] = useState('updatedAt');
 
-  useEffect(() => {
-    localStorage.setItem('mynote_data', JSON.stringify(notes));
-  }, [notes]);
+  const persistNotes = (nextNotes) => {
+    try {
+      localStorage.setItem('mynote_data', JSON.stringify(nextNotes));
+    } catch {
+      setStorageError('Gagal menyimpan perubahan ke penyimpanan lokal browser.');
+    }
+  };
 
   const onAddNote = () => {
+    const now = Date.now();
     const newNote = {
       id: uuidv4(),
-      title: 'Untitled Note',
+      title: '',
       body: '',
       isPinned: false,
       tags: [],
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
+      createdAt: now,
+      updatedAt: now,
     };
-    setNotes([newNote, ...notes]);
-    return newNote.id; // Return ID so Home can navigate to it
+    setNotes((prev) => {
+      const next = [newNote, ...prev];
+      persistNotes(next);
+      return next;
+    });
+    return newNote.id;
   };
 
   const onDeleteNote = (id) => {
-    const updatedNotes = notes.filter((note) => note.id !== id);
-    setNotes(updatedNotes);
+    setNotes((prev) => {
+      const next = prev.filter((note) => note.id !== id);
+      persistNotes(next);
+      return next;
+    });
   };
 
-  const onUpdateNote = (updatedNote) => {
-    const updatedNotes = notes.map((note) => {
-      if (note.id === updatedNote.id) {
-        return updatedNote;
-      }
-      return note;
+  const onUpdateNote = (updatedNote, touchUpdatedAt = false) => {
+    const finalNote = touchUpdatedAt ? { ...updatedNote, updatedAt: Date.now() } : updatedNote;
+    setNotes((prev) => {
+      const next = prev.map((note) => (note.id === finalNote.id ? finalNote : note));
+      persistNotes(next);
+      return next;
     });
-    setNotes(updatedNotes);
   };
 
   const onImportNote = (importedNote) => {
+    const now = Date.now();
     const newNote = {
       ...importedNote,
       id: uuidv4(),
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
+      isPinned: Boolean(importedNote.isPinned),
+      tags: Array.isArray(importedNote.tags) ? importedNote.tags : [],
+      createdAt: now,
+      updatedAt: now,
     };
-    setNotes([newNote, ...notes]);
+    setNotes((prev) => {
+      const next = [newNote, ...prev];
+      persistNotes(next);
+      return next;
+    });
+    return newNote.id;
   };
 
-  // Filter and Sort Logic for Home
+  const allTags = useMemo(() => {
+    const tagSet = new Set();
+    notes.forEach((note) => {
+      (note.tags || []).forEach((tag) => tagSet.add(tag));
+    });
+    return Array.from(tagSet).sort((a, b) => a.localeCompare(b));
+  }, [notes]);
+
   const filteredAndSortedNotes = useMemo(() => {
     let result = notes;
+
+    if (selectedTag) {
+      result = result.filter((note) => (note.tags || []).includes(selectedTag));
+    }
 
     if (searchQuery.trim() !== '') {
       const query = searchQuery.toLowerCase();
@@ -80,7 +134,7 @@ function App() {
         (note) =>
           (note.title && note.title.toLowerCase().includes(query)) ||
           (note.body && note.body.toLowerCase().includes(query)) ||
-          (note.tags && note.tags.some(tag => tag.toLowerCase().includes(query)))
+          (note.tags && note.tags.some((tag) => tag.toLowerCase().includes(query)))
       );
     }
 
@@ -88,47 +142,58 @@ function App() {
       if (sortBy === 'updatedAt') return b.updatedAt - a.updatedAt;
       if (sortBy === 'createdAt') return b.createdAt - a.createdAt;
       if (sortBy === 'title') {
-        const titleA = a.title || '';
-        const titleB = b.title || '';
+        const titleA = a.title || 'Catatan Tanpa Judul';
+        const titleB = b.title || 'Catatan Tanpa Judul';
         return titleA.localeCompare(titleB);
       }
       return 0;
     });
 
-    const pinned = result.filter(note => note.isPinned);
-    const unpinned = result.filter(note => !note.isPinned);
+    const pinned = result.filter((note) => note.isPinned);
+    const unpinned = result.filter((note) => !note.isPinned);
 
     return [...pinned, ...unpinned];
-  }, [notes, searchQuery, sortBy]);
+  }, [notes, searchQuery, selectedTag, sortBy]);
 
   return (
     <Router>
       <div className="app-container">
         <Routes>
-          <Route 
-            path="/" 
+          <Route
+            path="/"
             element={
-              <Home 
+              <Home
                 notes={filteredAndSortedNotes}
+                totalNotesCount={notes.length}
+                allTags={allTags}
+                selectedTag={selectedTag}
+                setSelectedTag={setSelectedTag}
                 onAddNote={onAddNote}
                 onDeleteNote={onDeleteNote}
+                onImportNote={onImportNote}
                 searchQuery={searchQuery}
                 setSearchQuery={setSearchQuery}
                 sortBy={sortBy}
                 setSortBy={setSortBy}
                 onUpdateNote={onUpdateNote}
+                theme={theme}
+                onToggleTheme={toggleTheme}
+                storageError={storageError}
+                onDismissError={() => setStorageError(null)}
               />
-            } 
+            }
           />
-          <Route 
-            path="/note/:id" 
+          <Route
+            path="/note/:id"
             element={
-              <EditorPage 
+              <EditorPage
                 notes={notes}
                 onUpdateNote={onUpdateNote}
                 onImportNote={onImportNote}
+                theme={theme}
+                onToggleTheme={toggleTheme}
               />
-            } 
+            }
           />
         </Routes>
       </div>

@@ -1,77 +1,55 @@
-# 📓 My Note
+# My Note
 
-**My Note** adalah aplikasi web pencatat (*note-taking*) modern dan elegan yang dirancang khusus untuk memberikan pengalaman menulis terbaik. Mengusung gaya visual **Premium Glassmorphism** (ala macOS) dan mode gelap (*Dark Mode*), aplikasi ini dibuat untuk membantu Anda berfokus pada ide-ide brilian Anda.
+Aplikasi pencatat berbasis web untuk menulis, mengatur, dan menyimpan catatan Markdown secara lokal di browser.
 
-![Dashboard Preview](./public/images/dashboard.png)
+## Fitur Utama
 
-## ✨ Fitur Utama
+- **Mode Terang & Gelap**: Tampilan bergaya *Ink & Paper* yang mendukung mode terang maupun mode gelap, lengkap dengan tombol ganti tema di beranda dan editor.
+- **Editor Markdown**: Menulis dengan dukungan pemformatan Markdown dan *live preview* di layar desktop, serta mode *edit* otomatis di layar kecil agar tetap nyaman dibaca.
+- **Sematkan Catatan (Pin)**: Tandai catatan penting agar selalu tampil di bagian **Disematkan** pada halaman utama.
+- **Tag & Filter Cepat**: Tambahkan tag pada setiap catatan dan saring daftar catatan berdasarkan tag langsung dari beranda.
+- **Pencarian & Pengurutan**: Cari catatan berdasarkan judul, isi, atau tag, lalu urutkan berdasarkan pembaruan terbaru, tanggal dibuat, atau abjad (A-Z).
+- **Impor & Ekspor `.md`**: Buka file `.md` dari perangkat Anda ke dalam aplikasi, atau unduh catatan menjadi file `.md`.
+- **Statistik Tulisan**: Menampilkan jumlah kata, jumlah karakter, perkiraan waktu baca, dan waktu pembaruan terakhir di bagian bawah editor.
+- **Penyimpanan Lokal**: Seluruh catatan dan preferensi tema disimpan di `localStorage` browser Anda tanpa mengirim data ke server luar.
 
-- **Modern Markdown Editor**: Terintegrasi penuh dengan editor teks kaya berbasis Markdown. Menulis kode, daftar, dan pemformatan teks tidak pernah semudah ini.
-- **Glassmorphism UI**: Antarmuka memukau dengan efek tembus pandang (*frosted glass*), pendaran neon yang halus, dan animasi interaktif pada setiap tombol dan kartu catatan.
-- **Sistem Multi-Halaman (Routing)**:
-  - **Beranda (Dashboard)**: Tampilan *grid* yang sangat lega untuk melihat dan menavigasi semua catatan Anda.
-  - **Layar Editor (Mode Fokus)**: Ruang menulis *full-screen* tanpa distraksi dari *sidebar* atau elemen lain.
-- **Pencarian & Filter Cerdas**: Temukan catatan seketika dengan mencari teks di judul, isi, maupun *tag* (label). Urutkan catatan Anda berdasarkan abjad atau tanggal.
-- **Label (Tags) & Sematan (Pin)**: Organisasikan catatan Anda menggunakan sistem *Tag* dan sematkan (Pin) catatan terpenting agar selalu berada di posisi teratas.
-- **Statistik Teks Real-Time**: Lacak kemajuan tulisan Anda dengan penghitung kata (Word Count), jumlah karakter, dan perkiraan waktu baca.
-- **Penyimpanan Lokal yang Aman**: Catatan Anda tersimpan sepenuhnya secara lokal (*Offline/Local Storage*). Tidak ada data yang dikirim ke server luar, menjaga privasi 100%. Dilengkapi tombol "Simpan" manual untuk ketenangan pikiran.
-- **Ekspor & Impor Markdown**: Unduh catatan Anda dalam bentuk file `.md` (*Export*), atau unggah file `.md` dari perangkat Anda (*Import*) dengan satu klik.
+## Teknologi
 
----
+- **React 19** & **Vite 8**
+- **React Router DOM 7** untuk navigasi antara beranda dan editor
+- **UIW React MD Editor** untuk editor dan pratinjau Markdown
+- **Lucide React** untuk ikon antarmuka
+- **Date-fns** untuk format tanggal
 
-![Editor Preview](./public/images/editor.png)
+## Cara Menjalankan di Komputer Lokal
 
-## 🛠️ Teknologi yang Digunakan
+Pastikan **Node.js** sudah terinstal di perangkat Anda.
 
-Aplikasi ini dibangun dari awal menggunakan *stack* teknologi web modern yang berfokus pada performa:
+1. **Clone repositori**
+   ```bash
+   git clone https://github.com/nedainst/mynote.git
+   cd mynote
+   ```
 
-- **[React 18](https://reactjs.org/)** - Library UI yang kuat.
-- **[Vite](https://vitejs.dev/)** - *Build tool* dan *dev server* yang luar biasa cepat.
-- **[React Router DOM](https://reactrouter.com/)** - Manajemen navigasi (Routing) antar halaman.
-- **[UIW React MD Editor](https://uiwjs.github.io/react-md-editor/)** - Komponen Markdown Editor canggih dengan dukungan *live preview*.
-- **[Vanilla CSS](https://developer.mozilla.org/en-US/docs/Web/CSS)** - *Styling* khusus dan eksklusif tanpa kerangka kerja luar, menjamin fleksibilitas efek *Glassmorphism*.
-- **[Lucide React](https://lucide.dev/)** - Paket ikon cantik dan konsisten.
-- **[Date-fns](https://date-fns.org/)** - Format tanggal yang ringan dan mutakhir.
+2. **Instal dependensi**
+   ```bash
+   npm install
+   ```
 
-## 🚀 Cara Menjalankan Secara Lokal
+3. **Jalankan server pengembangan**
+   ```bash
+   npm run dev
+   ```
 
-Ikuti langkah-langkah di bawah ini untuk mencoba **My Note** di komputer Anda:
+4. **Buka di browser**
+   Buka alamat yang muncul di terminal (biasanya `http://localhost:5173/`).
 
-### 1. Klon Repositori (Jika belum ada)
-```bash
-git clone https://github.com/username-anda/mynote.git
-cd mynote
-```
+## Perintah Lainnya
 
-### 2. Instal Dependensi
-Aplikasi ini membutuhkan **Node.js** terinstal di perangkat Anda.
-```bash
-npm install
-```
+- `npm run build`: Membuat hasil *build* produksi ke folder `dist/`.
+- `npm run preview`: Menjalankan pratinjau hasil *build* produksi secara lokal.
+- `npm run lint`: Memeriksa kualitas kode dengan ESLint.
 
-### 3. Jalankan Server Pengembangan (Dev Server)
-```bash
-npm run dev
-```
+## Kustomisasi Tema
 
-### 4. Buka di Browser
-Akses aplikasi melalui peramban (browser) di *port* lokal Anda (biasanya di `http://localhost:5173` atau `http://localhost:5174`).
-
----
-
-## 🎨 Menyesuaikan Tema
-
-Karena aplikasi ini sepenuhnya menggunakan Vanilla CSS dan *CSS Variables* yang tertata di `src/index.css`, Anda dapat dengan mudah mengubah warna atau intensitas *glass effect*-nya. 
-
-Buka file `src/index.css` dan ubah nilai pada bagian `:root`:
-```css
-:root {
-  --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
-  --accent-glow: #6366f1; /* Coba ubah ke warna favorit Anda! */
-  /* ... */
-}
-```
-
----
-
-Dibuat dengan ❤️ untuk kenyamanan menulis. Selamat berkarya dengan **My Note**!
+Variabel warna untuk mode terang dan gelap tersedia di bagian atas file `src/index.css` pada blok `:root, [data-theme="light"]` dan `[data-theme="dark"]`. Anda dapat mengubah warna latar, teks, atau warna aksen (`--accent`) sesuai kebutuhan.
